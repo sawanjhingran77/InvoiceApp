@@ -25,16 +25,5 @@ workflows:
           fi
           ./gradlew bundleRelease -PversionCode=$UPDATED_BUILD_NUMBER -PversionName=1.0.$UPDATED_BUILD_NUMBER
     artifacts:
+      - app/build/outputs/**/*.apk
       - app/build/outputs/**/*.aab
-    publishing:
-      email:
-        recipients:
-          - sawan.jhingran@gmail.com
-          - sawan.jhingran@gmail.com
-        notify:
-          success: true
-          failure: false
-      google_play:
-        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal
-        submit_as_draft: true
