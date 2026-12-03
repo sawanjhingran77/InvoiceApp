@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.InvoiceAI" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#263B55</item>
+        <item name="colorPrimaryVariant">#16283D</item>
+        <item name="colorSecondary">#E78BB5</item>
+    </style>
+</resources>
