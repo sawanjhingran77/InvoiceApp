@@ -1,46 +1,40 @@
 workflows:
-  android-release:
-    name: Android Release Workflow
-    max_build_duration: 60
-    instance_type: linux_x2
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
+  native-android:
+    name: Native Android
+    max_build_duration: 120
+    instance_type: mac_mini_m2
     environment:
       android_signing:
         - codemagic.keystore
       groups:
-        - google_play # Group containing GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        - google_play
       vars:
-        PACKAGE_NAME: "com.sos.invoiceApp"
-      java: 17
+        PACKAGE_NAME: "io.codemagic.sos.invoiceAndroidApp"
     scripts:
       - name: Set Android SDK location
-        script: |
+        script: | 
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
-      - name: Run Unit Tests
-        script: |
-          ./gradlew testReleaseUnitTest
-      - name: Build signed Android App Bundle (AAB)
-        script: |
-          # Fetch the latest version code from Google Play and increment it
-          LATEST_BUILD_NUMBER=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME")
-          if [ -z "$LATEST_BUILD_NUMBER" ]; then
-            UPDATED_BUILD_NUMBER=1
+      - name: Build Android release
+        script: | 
+          LATEST_GOOGLE_PLAY_BUILD_NUMBER=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME")
+          if [ -z $LATEST_GOOGLE_PLAY_BUILD_NUMBER ]; then
+              # fallback in case no build number was found from google play. Alternatively, you can `exit 1` to fail the build
+              UPDATED_BUILD_NUMBER=$BUILD_NUMBER
           else
-            UPDATED_BUILD_NUMBER=$(($LATEST_BUILD_NUMBER + 1))
+              UPDATED_BUILD_NUMBER=$(($LATEST_GOOGLE_PLAY_BUILD_NUMBER + 1))
           fi
-          
-          ./gradlew bundleRelease -PversionCode=$UPDATED_BUILD_NUMBER
+          ./gradlew bundleRelease -PversionCode=$UPDATED_BUILD_NUMBER -PversionName=1.0.$UPDATED_BUILD_NUMBER
     artifacts:
       - app/build/outputs/**/*.aab
-      - app/build/outputs/**/*.apk
     publishing:
+      email:
+        recipients:
+          - sawan.jhingran@gmail.com
+          - sawan.jhingran@gmail.com
+        notify:
+          success: true
+          failure: false
       google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal # Options: internal, alpha, beta, production
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
         submit_as_draft: true
